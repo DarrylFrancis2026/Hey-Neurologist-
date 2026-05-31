@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>You Got It, Future Neurologist</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-family: 'DM Sans', sans-serif;
+      position: relative;
+    }
+
+    /* ── PLUS SIGN CANVAS ── */
+    #plus-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .plus {
+      position: absolute;
+      bottom: -80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: floatUp linear infinite;
+      opacity: 0;
+    }
+
+    .plus svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    @keyframes floatUp {
+      0%   { transform: translateY(0)   rotate(0deg); opacity: 0; }
+      8%   { opacity: 1; }
+      85%  { opacity: 0.7; }
+      100% { transform: translateY(-110vh) rotate(15deg); opacity: 0; }
+    }
+
+    /* ── CENTRE CARD ── */
+    .card {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+      padding: 0 24px;
+    }
+
+    .headline {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: clamp(2rem, 6vw, 4rem);
+      color: #0a2a1a;
+      line-height: 1.15;
+      letter-spacing: -0.5px;
+      opacity: 0;
+      transform: translateY(18px);
+      animation: fadeUp 0.9s cubic-bezier(.22,1,.36,1) 0.3s forwards;
+    }
+
+    .sub {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      font-size: clamp(0.95rem, 2vw, 1.2rem);
+      color: #5a7a65;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeUp 0.9s cubic-bezier(.22,1,.36,1) 0.55s forwards;
+    }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── BUTTON ── */
+    .btn-wrap {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeUp 0.9s cubic-bezier(.22,1,.36,1) 0.8s forwards;
+    }
+
+    .btn {
+      position: relative;
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      outline: none;
+    }
+
+    .btn-inner {
+      display: inline-block;
+      padding: 16px 44px;
+      border-radius: 50px;
+      background: linear-gradient(135deg, #1db954 0%, #0a8c3a 60%, #056b2c 100%);
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 400;
+      font-size: 1rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      box-shadow: 0 6px 28px rgba(29,185,84,0.35), 0 2px 8px rgba(0,0,0,0.08);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn:hover .btn-inner {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 12px 36px rgba(29,185,84,0.45), 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .btn:active .btn-inner {
+      transform: translateY(0) scale(0.97);
+    }
+
+    /* ── MESSAGE OVERLAY ── */
+    #message {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: rgba(255,255,255,0.0);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    #message.show {
+      opacity: 1;
+      pointer-events: all;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(6px);
+    }
+
+    .msg-text {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1.6rem, 5vw, 3.2rem);
+      color: #0a2a1a;
+      text-align: center;
+      padding: 0 24px;
+      line-height: 1.3;
+      transform: scale(0.88);
+      transition: transform 0.55s cubic-bezier(.22,1,.36,1) 0.1s;
+    }
+
+    #message.show .msg-text {
+      transform: scale(1);
+    }
+
+    .msg-badge {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #1db954;
+      transform: translateY(10px);
+      opacity: 0;
+      transition: all 0.5s ease 0.35s;
+    }
+
+    #message.show .msg-badge {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* small close hint */
+    .msg-close {
+      margin-top: 24px;
+      font-size: 0.78rem;
+      color: #aaa;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 0.5s ease 0.7s;
+      cursor: pointer;
+    }
+    #message.show .msg-close { opacity: 1; }
+
+    /* ── BURST PARTICLES ── */
+    .burst {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 99;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- floating plus signs -->
+  <div id="plus-layer"></div>
+
+  <!-- centre content -->
+  <div class="card">
+    <h1 class="headline">Yours is a<br/>Noble Pursuit.</h1>
+    <p class="sub">Healing minds is the highest calling there is.</p>
+    <div class="btn-wrap">
+      <button class="btn" id="pressBtn" aria-label="Press for motivation">
+        <span class="btn-inner">Press Here ✦</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- reveal message -->
+  <div id="message">
+    <p class="msg-text">"You got it,<br/>Future Neurologist."</p>
+    <p class="msg-badge">The brain chose you ✦</p>
+    <span class="msg-close" id="closeMsg">tap anywhere to continue</span>
+  </div>
+
+<script>
+  /* ─── GENERATE FLOATING PLUS SIGNS ─── */
+  const layer = document.getElementById('plus-layer');
+  const PLUS_COUNT = 28;
+
+  const gradients = [
+    ['#56e89a', '#1db954', '#0a8c3a'],
+    ['#80ffb0', '#2ecc71', '#1a6e3a'],
+    ['#a8ffd0', '#34d368', '#0d7a32'],
+    ['#c6fff0', '#1db954', '#056b2c'],
+  ];
+
+  for (let i = 0; i < PLUS_COUNT; i++) {
+    const size = 18 + Math.random() * 44;          // 18–62 px
+    const left = Math.random() * 100;              // % across
+    const dur  = 7 + Math.random() * 11;           // 7–18 s
+    const delay= Math.random() * -18;              // stagger
+    const g    = gradients[Math.floor(Math.random() * gradients.length)];
+    const id   = `pg${i}`;
+    const thick= size * 0.28;
+
+    const div = document.createElement('div');
+    div.className = 'plus';
+    div.style.cssText = `
+      left: ${left}%;
+      width: ${size}px;
+      height: ${size}px;
+      animation-duration: ${dur}s;
+      animation-delay: ${delay}s;
+    `;
+
+    div.innerHTML = `
+      <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="${id}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%"   stop-color="${g[0]}"/>
+            <stop offset="50%"  stop-color="${g[1]}"/>
+            <stop offset="100%" stop-color="${g[2]}"/>
+          </linearGradient>
+        </defs>
+        <!-- horizontal bar -->
+        <rect x="0" y="${(40 - thick)/2}" width="40" height="${thick}" rx="${thick/2}" fill="url(#${id})"/>
+        <!-- vertical bar -->
+        <rect x="${(40 - thick)/2}" y="0" width="${thick}" height="40" rx="${thick/2}" fill="url(#${id})"/>
+      </svg>
+    `;
+
+    layer.appendChild(div);
+  }
+
+  /* ─── BUTTON INTERACTION ─── */
+  const btn     = document.getElementById('pressBtn');
+  const overlay = document.getElementById('message');
+  const closeHint = document.getElementById('closeMsg');
+
+  btn.addEventListener('click', (e) => {
+    spawnBurst(e.clientX, e.clientY);
+    setTimeout(() => overlay.classList.add('show'), 80);
+  });
+
+  function dismiss() { overlay.classList.remove('show'); }
+  overlay.addEventListener('click', dismiss);
+  closeHint.addEventListener('click', (e) => { e.stopPropagation(); dismiss(); });
+
+  /* ─── BURST PARTICLES ─── */
+  function spawnBurst(cx, cy) {
+    const colors = ['#1db954','#56e89a','#80ffb0','#2ecc71','#34d368'];
+    for (let i = 0; i < 18; i++) {
+      const el = document.createElement('div');
+      el.className = 'burst';
+      const angle = (i / 18) * Math.PI * 2;
+      const dist  = 50 + Math.random() * 70;
+      const tx    = Math.cos(angle) * dist;
+      const ty    = Math.sin(angle) * dist;
+      const size  = 5 + Math.random() * 8;
+      el.style.cssText = `
+        left: ${cx}px; top: ${cy}px;
+        width: ${size}px; height: ${size}px;
+        background: ${colors[Math.floor(Math.random()*colors.length)]};
+        opacity: 1;
+      `;
+      document.body.appendChild(el);
+      el.animate([
+        { transform: 'translate(-50%,-50%) scale(1)',   opacity: 1 },
+        { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(0)`, opacity: 0 }
+      ], { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' })
+        .onfinish = () => el.remove();
+    }
+  }
+</script>
+</body>
+</html>
